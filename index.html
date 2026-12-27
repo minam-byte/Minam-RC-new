@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WH: tempat daftar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    padding: 24px;
+  }
+  h1 { text-align: center; font-size: 22px; color: #4a3f8f; margin-bottom: 18px; }
+  .nav { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+  .nav button {
+    flex: 1 1 140px;
+    padding: 12px 10px;
+    border: 2px solid #667eea;
+    background: #fff;
+    color: #667eea;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .5px;
+  }
+  .nav button:hover { background: #eef0ff; }
+  .nav button.active { background: #667eea; color: #fff; box-shadow: 0 6px 16px rgba(102,126,234,.45); }
+  .section { display: none; animation: fade .25s ease; }
+  .section.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+
+  h2 { font-size: 18px; color: #4a3f8f; margin-bottom: 14px; }
+
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #555; }
+  input[type="text"], input[type="number"], input[type="password"], textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 2px solid #dcdcf0;
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border .2s;
+    outline: none;
+    background: #fff;
+    color: #333;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus, textarea:focus { border-color: #667eea; }
+  textarea { resize: vertical; min-height: 74px; }
+  .hint { font-size: 11.5px; color: #9a9ab0; margin-top: 5px; }
+
+  .status-group { display: flex; gap: 10px; }
+  .status-opt { flex: 1 1 0; position: relative; margin: 0; }
+  .status-opt input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; cursor: pointer; }
+  .status-opt span {
+    display: block;
+    padding: 12px 8px;
+    text-align: center;
+    border: 2px solid #dcdcf0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #777;
+    background: #fff;
+    transition: all .15s;
+    letter-spacing: .4px;
+  }
+  .status-opt input:checked + span { box-shadow: 0 5px 14px rgba(0,0,0,.10); }
+  .status-opt input[value="hadir"]:checked + span { border-color: #28a745; background: #e6f9ec; color: #1e7e34; }
+  .status-opt input[value="izin"]:checked + span { border-color: #d9a400; background: #fff7e0; color: #8a6d00; }
+  .status-opt input[value="sakit"]:checked + span { border-color: #d9534f; background: #fdeaea; color: #b02a26; }
+  .status-opt input:focus-visible + span { outline: 3px solid #b9c2ff; outline-offset: 2px; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary[disabled] { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .msg { margin-top: 12px; padding: 11px 14px; border-radius: 9px; font-size: 14px; font-weight: 600; display: none; }
+  .msg.success { display: block; background: #e6f9ec; color: #1e7e34; border: 1px solid #b7e4c7; }
+  .msg.error { display: block; background: #fde8e8; color: #c0392b; border: 1px solid #f5b7b7; }
+
+  .banner {
+    display: none;
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    background: #fff7e0;
+    border: 1px solid #f0d894;
+    color: #7a5b00;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .banner.show { display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 14px; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; vertical-align: top; }
+  th {
+    background: #f4f5ff;
+    color: #4a3f8f;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  tr:hover td { background: #fafaff; }
+  tr.me td { background: #fff7d6; font-weight: 700; }
+  .empty { text-align: center; color: #999; padding: 22px; font-style: italic; }
+  .rank-num { font-size: 22px; color: #b8860b; }
+  .sync-note { font-size: 12px; color: #9a9ab0; margin-top: 10px; line-height: 1.5; }
+  .sync-note.warn { color: #b26a00; }
+  .ket-txt { color: #666; font-weight: 400; }
+
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge.hadir { background: #e6f9ec; color: #1e7e34; }
+  .badge.izin { background: #fff7e0; color: #8a6d00; }
+  .badge.sakit { background: #fdeaea; color: #b02a26; }
+
+  .btn-small { padding: 6px 12px; border: none; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-hapus { background: #dc3545; color: #fff; }
+  .btn-small:hover { opacity: .85; }
+
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat-card {
+    flex: 1 1 110px;
+    background: #f4f5ff;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #e3e6ff;
+  }
+  .stat-card .num { font-size: 26px; font-weight: 800; color: #667eea; }
+  .stat-card .lbl { font-size: 12px; color: #777; margin-top: 3px; }
+  .stat-card.hadir .num { color: #1e7e34; }
+  .stat-card.izin .num { color: #8a6d00; }
+  .stat-card.sakit .num { color: #b02a26; }
+
+  .admin-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .admin-tabs button {
+    padding: 8px 14px;
+    border: 1px solid #dcdcf0;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+  }
+  .admin-tabs button.active { background: #4a3f8f; color: #fff; border-color: #4a3f8f; }
+
+  .admin-login-box {
+    max-width: 400px;
+    margin: 0 auto;
+    background: #f9f9ff;
+    border: 2px solid #e3e6ff;
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+  .admin-login-box h3 { color: #4a3f8f; font-size: 17px; margin-bottom: 16px; }
+  .admin-login-box label { text-align: left; }
+
+  .player-box {
+    background: #f9f9ff;
+    border: 2px solid #e3e6ff;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .player-box h3 { color: #4a3f8f; font-size: 16px; margin-bottom: 10px; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 18px; }
+  .info-item .k {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+    color: #9a9ab0; font-weight: 700;
+  }
+  .info-item .v { font-size: 15px; font-weight: 700; color: #3a3a55; margin-top: 3px; overflow-wrap: anywhere; }
+  .sub-h { font-size: 15px; color: #4a3f8f; margin: 20px 0 4px; }
+  .sub-note { font-size: 12.5px; color: #9a9ab0; margin-bottom: 6px; }
+
+  @media (max-width: 560px) {
+    .nav button { flex: 1 1 100%; }
+    th, td { padding: 8px 5px; font-size: 12.5px; }
+    .status-group { gap: 6px; }
+    .status-opt span { padding: 10px 4px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>WH: tempat daftar</h1>
+
+  <div id="storage-banner" class="banner"></div>
+
+  <!-- NAVIGASI -->
+  <div class="nav">
+    <button type="button" id="nav-daftar" class="active" data-section="daftar">DAFTAR</button>
+    <button type="button" id="nav-kehadiran" data-section="kehadiran">KEHADIRAN</button>
+    <button type="button" id="nav-peserta" data-section="peserta">PESERTA</button>
+    <button type="button" id="nav-admin" data-section="admin">ADMIN PANEL</button>
+  </div>
+
+  <!-- SECTION: DAFTAR -->
+  <div id="section-daftar" class="section active">
+    <h2>Form Pendaftaran</h2>
+    <div class="form-group">
+      <label for="inp-nama">Nama</label>
+      <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap" maxlength="30" autocomplete="off" spellcheck="false">
+      <div class="hint">2-30 karakter. Huruf, angka, spasi, titik, strip, apostrof.</div>
+    </div>
+    <div class="form-group">
+      <label for="inp-umur">Umur (angka)</label>
+      <input type="number" id="inp-umur" placeholder="Contoh: 20" min="1" max="120" step="1">
+    </div>
+    <div class="form-group">
+      <label for="inp-askot">Askot / Asal Kota</label>
+      <input type="text" id="inp-askot" placeholder="Contoh: Jakarta" maxlength="30" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label for="inp-pass">Password (minimal 5 karakter)</label>
+      <input type="password" id="inp-pass" placeholder="Minimal 5 karakter" maxlength="128" autocomplete="new-password">
+      <div class="hint">Password disimpan sebagai hash (salt + SHA-256 berulang), bukan teks asli.</div>
+    </div>
+    <button type="button" class="btn-primary" id="btn-daftar">Daftar Sekarang</button>
+    <div id="msg-daftar" class="msg"></div>
+  </div>
+
+  <!-- SECTION: KEHADIRAN -->
+  <div id="section-kehadiran" class="section">
+    <h2>Absensi Kehadiran</h2>
+    <p style="font-size:13px;color:#777;margin-bottom:12px;">
+      Masukkan nama &amp; password yang sudah terdaftar untuk mencatat kehadiran.
+    </p>
+    <div class="form-group">
+      <label for="hadir-nama">Nama</label>
+      <input type="text" id="hadir-nama" placeholder="Nama yang terdaftar" maxlength="30" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label for="hadir-pass">Password</label>
+      <input type="password" id="hadir-pass" placeholder="Password kamu" maxlength="128" autocomplete="current-password">
+    </div>
+
+    <div class="form-group">
+      <label id="lbl-status">Status Kehadiran</label>
+      <div class="status-group" role="radiogroup" aria-labelledby="lbl-status">
+        <label class="status-opt">
+          <input type="radio" name="hadir-status" value="hadir">
+          <span>HADIR</span>
+        </label>
+        <label class="status-opt">
+          <input type="radio" name="hadir-status" value="izin">
+          <span>IZIN</span>
+        </label>
+        <label class="status-opt">
+          <input type="radio" name="hadir-status" value="sakit">
+          <span>SAKIT</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="hadir-ket">Keterangan (contoh: izin, ke pantai)</label>
+      <textarea id="hadir-ket" placeholder="Contoh: izin, ke pantai" maxlength="120"></textarea>
+      <div class="hint">Wajib untuk status Izin atau Sakit (minimal 3 karakter). Opsional untuk Hadir. Maksimal 120 karakter.</div>
+    </div>
+
+    <button type="button" class="btn-primary" id="btn-absen">Catat Kehadiran</button>
+    <div id="msg-hadir" class="msg"></div>
+
+    <h2 style="margin-top:24px;">Daftar Kehadiran Hari Ini</h2>
+    <div id="tabel-hadir-container"></div>
+  </div>
+
+  <!-- SECTION: PESERTA (akses untuk player yang sudah daftar) -->
+  <div id="section-peserta" class="section">
+    <h2>Area Peserta</h2>
+    <p style="font-size:13px;color:#777;margin-bottom:12px;">
+      Masuk dengan nama &amp; password yang kamu pakai saat daftar untuk melihat data kamu,
+      riwayat kehadiran, dan daftar peserta lain.
+    </p>
+
+    <div id="player-login" class="player-box">
+      <h3>Masuk Sebagai Peserta</h3>
+      <div class="form-group">
+        <label for="player-nama">Nama Terdaftar</label>
+        <input type="text" id="player-nama" placeholder="Nama yang kamu daftarkan" maxlength="30" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="form-group">
+        <label for="player-pass">Password</label>
+        <input type="password" id="player-pass" placeholder="Password kamu" maxlength="128" autocomplete="current-password">
+      </div>
+      <button type="button" class="btn-primary" id="btn-player-login">Lihat Data Peserta</button>
+      <div id="msg-player" class="msg"></div>
+      <p class="hint" style="margin-top:10px;">
+        Sesi peserta hanya berlaku di tab ini dan berakhir saat tab ditutup. Password diverifikasi
+        dari hash tersimpan, bukan teks asli.
+      </p>
+    </div>
+
+    <div id="player-content" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;">Data Peserta</h2>
+        <button type="button" class="btn-small btn-hapus" id="btn-player-logout">Keluar</button>
+      </div>
+
+      <div id="player-info" class="player-box"></div>
+
+      <h3 class="sub-h">Status Kamu Hari Ini</h3>
+      <div id="player-status" class="player-box"></div>
+
+      <h3 class="sub-h">Leaderboard Kehadiran</h3>
+      <p class="sub-note">
+        Peringkat dihitung dari poin kehadiran: Hadir 3 poin, Izin 2 poin, Sakit 1 poin.
+        Data digabung dari perangkat ini dan server <b>DAFTAR_nama</b>.
+      </p>
+      <div id="player-rank" class="player-box"></div>
+      <div id="player-leaderboard"></div>
+
+      <h3 class="sub-h">Riwayat Kehadiran Kamu</h3>
+      <p class="sub-note">Semua absensi yang pernah kamu catat, terbaru di atas.</p>
+      <div id="player-riwayat"></div>
+
+      <h3 class="sub-h">Daftar Peserta Terdaftar</h3>
+      <p class="sub-note">Hanya data umum (tanpa password). Jumlah: <span id="player-peserta-count">0</span> peserta.</p>
+      <div id="player-peserta-list"></div>
+
+      <h3 class="sub-h">Rekap Hari Ini</h3>
+      <div id="player-rekap"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: ADMIN -->
+  <div id="section-admin" class="section">
+    <div id="admin-login" class="admin-login-box">
+      <h3>Admin Panel Terkunci</h3>
+      <p style="font-size:13px;color:#777;margin-bottom:14px;">
+        Masukkan password admin untuk mengakses panel.
+      </p>
+      <div class="form-group">
+        <label for="admin-pass">Password Admin</label>
+        <input type="password" id="admin-pass" placeholder="Password admin" maxlength="128" autocomplete="off">
+      </div>
+      <button type="button" class="btn-primary" id="btn-admin-login">Masuk Admin Panel</button>
+      <div id="msg-admin" class="msg"></div>
+      <p class="hint" style="margin-top:12px;text-align:left;">
+        Panel ini dikunci di sisi browser (hash password + batas percobaan). Untuk keamanan
+        sungguhan, absensi perlu diverifikasi di server.
+      </p>
+    </div>
+
+    <div id="admin-content" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;">Admin Panel</h2>
+        <button type="button" class="btn-small btn-hapus" id="btn-admin-logout">Logout</button>
+      </div>
+
+      <div class="stats" id="stats-admin"></div>
+
+      <div class="admin-tabs">
+        <button type="button" id="tab-peserta" class="active" data-tab="peserta">Data Peserta</button>
+        <button type="button" id="tab-kehadiran" data-tab="kehadiran">Data Kehadiran</button>
+      </div>
+
+      <div id="admin-peserta"></div>
+      <div id="admin-kehadiran" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* CORE:START */
+  /* ------------------------------------------------------------------
+     CORE: logika murni, tanpa DOM. Blok ini diuji oleh
+     tests/absensi-logic.test.cjs (lihat penanda CORE:START / CORE:END).
+     ------------------------------------------------------------------ */
+
+  var STATUS_LIST = ['hadir', 'izin', 'sakit'];
+  var STATUS_LABEL = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit' };
+  var LIMITS = {
+    nama: 30, askot: 30, ket: 120,
+    passMin: 5, passMax: 128,
+    umurMin: 1, umurMax: 120
+  };
+
+  /* Hash password admin: salt + iterasi. Password asli TIDAK ada di kode.
+     Ganti nilai ADMIN_PASS_HASH untuk mengganti password admin:
+     node -e "console.log(require('crypto').createHash('sha256').update('<SALT>'+'<PASS>').digest('hex'))"
+     lalu ulangi: h = sha256(h || '<SALT>') sebanyak ADMIN_ITER kali.
+     Cara paling gampang: hashBaru = AbsensiCore.stretchHex('<PASS>', AbsensiCore.ADMIN_SALT, AbsensiCore.ADMIN_ITER). */
+  var ADMIN_SALT = 'wh-absensi-admin-v1-salt';
+  var ADMIN_ITER = 6000;
+  var ADMIN_PASS_HASH = '9d0ea64775b0ce35110a040bb5d835a2279012b8a62fd6b0947189f9525dffba';
+  var PASS_ITER = 6000;
+
+  var RE_NAMA = /^[\p{L}\p{N}][\p{L}\p{N} .'-]*$/u;
+  var RE_ASKOT = /^[\p{L}\p{N}][\p{L}\p{N} .,'-]*$/u;
+  var RE_KET = /^[\p{L}\p{N} .,'()\/:;-]*$/u;
+  var RE_TANGGAL = /^[\p{L}\p{N} .,:\/-]{1,40}$/u;
+
+  function utf8(str) {
+    var s = String(str);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var c2 = s.charCodeAt(i + 1);
+        if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+          var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+          out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+          i++;
+        } else {
+          out.push(0xef, 0xbf, 0xbd);
+        }
+      } else {
+        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  var SHA_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+
+  function sha256(bytes) {
+    var H = new Uint32Array([
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ]);
+    var len = bytes.length;
+    var total = ((len + 9 + 63) >> 6) << 6;
+    var msg = new Uint8Array(total);
+    msg.set(bytes, 0);
+    msg[len] = 0x80;
+    var bits = len * 8;
+    var hi = Math.floor(bits / 4294967296);
+    var lo = bits >>> 0;
+    msg[total - 8] = (hi >>> 24) & 0xff;
+    msg[total - 7] = (hi >>> 16) & 0xff;
+    msg[total - 6] = (hi >>> 8) & 0xff;
+    msg[total - 5] = hi & 0xff;
+    msg[total - 4] = (lo >>> 24) & 0xff;
+    msg[total - 3] = (lo >>> 16) & 0xff;
+    msg[total - 2] = (lo >>> 8) & 0xff;
+    msg[total - 1] = lo & 0xff;
+
+    var w = new Uint32Array(64);
+    for (var off = 0; off < total; off += 64) {
+      var i;
+      for (i = 0; i < 16; i++) {
+        w[i] = ((msg[off + i * 4] << 24) | (msg[off + i * 4 + 1] << 16) |
+                (msg[off + i * 4 + 2] << 8) | msg[off + i * 4 + 3]) >>> 0;
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) >>> 0;
+        var s1 = (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)) >>> 0;
+        w[i] = (w[i - 16] + s0 + w[i - 
